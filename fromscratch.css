@@ -1,0 +1,117 @@
+/* Hand-written styles for the LeBron James scratch page. */
+:root {
+  --ink: #18242d;
+  --muted: #5a6670;
+  --paper: #f5f2ec;
+  --white: #fffdf9;
+  --wine: #732b40;
+  --gold: #f1bd57;
+  --line: #ded9cf;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Trebuchet MS", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.7; }
+a { color: inherit; text-underline-offset: 4px; }
+a:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+.site-header { position: absolute; z-index: 3; top: 0; left: 0; display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 28px; padding: 20px clamp(22px, 6vw, 88px); color: var(--white); }
+.wordmark { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .18em; text-decoration: none; white-space: nowrap; }
+.site-header nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 24px; }
+.site-header nav a { font-size: 12px; font-weight: 700; text-decoration: none; }
+.site-header nav a:hover { color: var(--gold); }
+.site-header .back-link { padding: 8px 12px; border: 1px solid #ffffff6e; }
+
+.hero { position: relative; display: flex; min-height: min(760px, 92vh); align-items: center; overflow: hidden; padding: 120px clamp(22px, 8vw, 120px) 88px; background-color: #332229; background-image: url("https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/LeBron_James_%2827848164605%29.jpg/960px-LeBron_James_%2827848164605%29.jpg"); background-position: center 34%; background-size: cover; color: var(--white); }
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #121b22ed 0%, #121b22b8 44%, #121b2240 100%), linear-gradient(0deg, #121b228a, transparent 45%); }
+.hero-content { position: relative; z-index: 1; max-width: 720px; }
+.eyebrow { margin: 0 0 14px; color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .19em; }
+.hero h1 { margin: 0; font-family: var(--serif); font-size: clamp(54px, 9vw, 112px); font-weight: 500; letter-spacing: -.065em; line-height: .99; }
+.hero h1 span { color: var(--gold); }
+.hero-copy { max-width: 590px; margin: 24px 0 0; color: #f1eee9; font-size: clamp(17px, 2vw, 20px); line-height: 1.6; }
+.hero-button { display: inline-flex; align-items: center; gap: 18px; margin-top: 28px; padding: 13px 17px; background: var(--gold); color: #201d1a; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-decoration: none; }
+.hero-button:hover { background: #ffd77e; }
+.photo-credit { position: absolute; z-index: 1; right: clamp(22px, 5vw, 70px); bottom: 18px; margin: 0; color: #fff; font-size: 10px; text-shadow: 0 1px 5px #000; }
+.photo-credit a { color: #fff; }
+
+.section-wrap { width: min(1100px, calc(100% - 48px)); margin-inline: auto; }
+.intro, .accomplishments, .tableau-section { padding-top: 98px; padding-bottom: 98px; }
+.section-kicker { display: flex; align-items: center; gap: 12px; margin-bottom: 25px; color: var(--wine); font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.section-kicker span:first-child { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid var(--wine); border-radius: 50%; letter-spacing: 0; }
+.intro-grid { display: grid; grid-template-columns: 1.3fr .7fr; align-items: stretch; gap: clamp(32px, 7vw, 100px); }
+h2 { margin: 0 0 18px; font-family: var(--serif); font-size: clamp(34px, 5vw, 58px); font-weight: 500; letter-spacing: -.045em; line-height: 1.08; }
+.intro-grid p, .accomplishments-grid > div > p, .tableau-heading p { color: var(--muted); }
+.lead { color: var(--ink) !important; font-family: var(--serif); font-size: 21px; line-height: 1.5; }
+.text-link { display: inline-block; margin-top: 12px; color: var(--wine); font-size: 12px; font-weight: 800; }
+.moment-card { padding: 28px; border-top: 3px solid var(--gold); background: #ebe5da; }
+.moment-card .eyebrow { color: var(--wine); }
+.moment-quote { margin: 18px 0 0; color: var(--wine) !important; font-family: var(--serif); font-size: 35px; font-weight: 700; }
+
+.accomplishments { max-width: none; background: var(--white); }
+.accomplishments-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(34px, 8vw, 110px); }
+.achievement-list { margin: 0; padding-left: 25px; }
+.achievement-list > li { margin: 0 0 24px; padding-left: 8px; color: var(--wine); }
+.achievement-list > li::marker { color: var(--gold); font-family: var(--serif); font-size: 22px; font-weight: 700; }
+.achievement-list strong, .achievement-list span { display: block; }
+.achievement-list strong { color: var(--ink); font-family: var(--serif); font-size: 21px; }
+.achievement-list span { color: var(--muted); font-size: 14px; }
+.achievement-list ul { margin-top: 10px; padding-left: 21px; color: var(--muted); font-size: 13px; }
+.achievement-list ul li { padding: 3px 0 3px 3px; }
+.source-note { margin: 25px 0 0; color: var(--muted); font-size: 11px; }
+.source-note a { color: var(--wine); font-weight: 700; }
+
+.video-section { padding: 82px 0; background: #1d2831; color: var(--white); }
+.media-grid { display: grid; grid-template-columns: .65fr 1.35fr; align-items: center; gap: clamp(34px, 7vw, 90px); }
+.section-kicker-light { color: var(--gold); }
+.section-kicker-light span:first-child { border-color: var(--gold); }
+.video-section h2 { color: var(--white); }
+.video-section p { color: #c5cbd0; }
+.light-link { color: var(--gold); }
+.video-frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #10161c; box-shadow: 0 18px 45px #0005; }
+.video-frame iframe, .tableau-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+.tableau-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 24px; }
+.tableau-heading h2 { margin-bottom: 10px; }
+.tableau-heading p { max-width: 660px; margin: 0; }
+.tableau-heading .text-link { flex: 0 0 auto; }
+.tableau-frame { height: 720px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 14px 40px #19252d12; }
+
+.closing { margin-bottom: 80px; padding: clamp(34px, 7vw, 72px); background: var(--wine); color: var(--white); text-align: center; }
+.closing h2 { max-width: 780px; margin: 0 auto; color: var(--white); }
+.closing > p:not(.eyebrow) { color: #eadde0; }
+.closing .hero-button { margin-top: 14px; }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 22px clamp(22px, 6vw, 88px); border-top: 1px solid var(--line); background: #eee9e0; color: var(--muted); font-size: 11px; }
+.site-footer a { color: var(--wine); font-weight: 800; }
+
+@media (max-width: 760px) {
+  .site-header { align-items: flex-start; padding-top: 16px; }
+  .site-header nav { gap: 10px 16px; }
+  .site-header nav a { font-size: 10px; }
+  .site-header nav a:nth-child(3) { display: none; }
+  .hero { min-height: 690px; background-position: 57% center; }
+  .hero-shade { background: linear-gradient(90deg, #121b22e8, #121b2270), linear-gradient(0deg, #121b22a8, transparent 65%); }
+  .intro, .accomplishments, .tableau-section { padding-top: 68px; padding-bottom: 68px; }
+  .intro-grid, .accomplishments-grid, .media-grid { grid-template-columns: 1fr; gap: 28px; }
+  .moment-card { padding: 22px; }
+  .video-section { padding: 64px 0; }
+  .tableau-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .tableau-frame { height: 620px; }
+  .closing { margin-bottom: 48px; }
+}
+
+@media (max-width: 480px) {
+  .site-header { flex-direction: column; gap: 10px; }
+  .site-header nav { justify-content: flex-start; }
+  .hero { min-height: 650px; padding-top: 150px; background-position: 60% center; }
+  .photo-credit { left: 20px; right: 20px; font-size: 9px; }
+  .section-wrap { width: min(100% - 34px, 1100px); }
+  .tableau-frame { height: 560px; }
+  .site-footer { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

@@ -1,0 +1,5 @@
+# This workspace contains an unrelated Windows support folder.
+Microsoft/
+
+# Local staging output from the Pages workflow.
+_site/

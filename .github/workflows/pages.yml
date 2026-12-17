@@ -1,0 +1,57 @@
+name: Publish personal website
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out site files
+        uses: actions/checkout@v4
+      - name: Prepare the site
+        shell: bash
+        run: |
+          mkdir -p _site/css _site/js
+          cp startbootstrap-clean-blog-gh-pages/index.html _site/index.html
+          cp startbootstrap-clean-blog-gh-pages/about.html _site/about.html
+          cp startbootstrap-clean-blog-gh-pages/resume.html _site/resume.html
+          cp -R startbootstrap-clean-blog-gh-pages/assets _site/assets
+          cp startbootstrap-clean-blog-gh-pages/css/styles.css _site/css/styles.css
+          cp startbootstrap-clean-blog-gh-pages/css/site.css _site/css/site.css
+          cp startbootstrap-clean-blog-gh-pages/js/scripts.js _site/js/scripts.js
+          cp webapp.html _site/snake.html
+          cp fromscratch.html _site/scratch.html
+          cp fromscratch.css _site/fromscratch.css
+          sed -i 's#../webapp.html#snake.html#g; s#../fromscratch.html#scratch.html#g' _site/index.html
+          sed -i 's#startbootstrap-clean-blog-gh-pages/index.html#index.html#g; s#startbootstrap-clean-blog-gh-pages/resume.html#resume.html#g; s#webapp.html#snake.html#g' _site/scratch.html
+          sed -i 's#startbootstrap-clean-blog-gh-pages/index.html#index.html#g' _site/snake.html
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

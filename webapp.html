@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a16">
+  <title>Snake — Little Arcade</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101a16; --panel:#192720; --line:#30463a; --mint:#a8e6b0; --lime:#d4f56a; --cream:#f0f2e8; --muted:#9bad9f; --red:#ff887a; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at 50% 0%,#20372a 0%,var(--bg) 56%); color:var(--cream); font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .arcade { width:min(100%,540px); }
+    header { display:flex; align-items:center; justify-content:space-between; margin-bottom:17px; }
+    .brand { display:flex; gap:11px; align-items:center; }
+    .mark { width:40px;height:40px;display:grid;place-items:center;border:1px solid #405847;border-radius:13px;background:#22362a;color:var(--lime);font-size:23px; }
+    .eyebrow { margin:0 0 2px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase }
+    h1 { margin:0;font-size:21px;line-height:1.15;letter-spacing:-.03em }
+    .best { padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#18241d;text-align:right }
+    .best small { display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.13em }
+    .best strong { color:var(--lime);font-size:17px;font-variant-numeric:tabular-nums }
+    .board-shell { position:relative;overflow:hidden;padding:10px;border:1px solid #405548;border-radius:19px;background:#17241d;box-shadow:0 22px 60px #0006, inset 0 1px #ffffff08; }
+    canvas { display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:11px;background:#111b16;touch-action:none }
+    .overlay { position:absolute;inset:10px;display:grid;place-items:center;padding:22px;border-radius:11px;background:#0b130fc9;backdrop-filter:blur(4px);text-align:center;transition:opacity .18s ease,visibility .18s ease; }
+    .overlay.hidden { opacity:0;visibility:hidden;pointer-events:none }
+    .dialog { width:min(100%,310px) }
+    .dialog .emoji { margin:0 0 9px;font-size:35px }
+    .dialog h2 { margin:0 0 7px;font-size:25px;letter-spacing:-.04em }
+    .dialog p { margin:0 auto 18px;color:#bdcbbf;font-size:13px;line-height:1.55 }
+    button { color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent }
+    .primary { min-height:44px;padding:0 20px;border:0;border-radius:12px;background:var(--lime);color:#1a2415;font-weight:850;box-shadow:0 4px 0 #8fae46;transition:transform .1s,box-shadow .1s }
+    .primary:hover { background:#e0fb87;transform:translateY(-1px);box-shadow:0 5px 0 #8fae46 }
+    .primary:active { transform:translateY(3px);box-shadow:0 1px 0 #8fae46 }
+    .stats { display:flex;align-items:center;justify-content:space-between;padding:13px 4px 10px }
+    .score-label { color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase }
+    #score { margin-left:7px;color:var(--lime);font-size:19px;font-weight:850;font-variant-numeric:tabular-nums }
+    .status { display:flex;align-items:center;gap:7px;color:#b8c6bb;font-size:11px }
+    .dot { width:7px;height:7px;border-radius:50%;background:#617167 }
+    .dot.live { background:var(--mint);box-shadow:0 0 10px #a8e6b080 }
+    .bottom { display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:12px 4px 0;border-top:1px solid #ffffff12;color:var(--muted);font-size:11px;line-height:1.55 }
+    .bottom p { margin:0 }
+    kbd { padding:2px 5px;border:1px solid #4b5c50;border-radius:5px;background:#1d2a22;color:#d6e1d6;font:inherit;font-size:10px }
+    .mobile-hint { display:none }
+    .site-return { margin:14px 0 0;text-align:center;font-size:12px }
+    .site-return a { color:#b9cfbf;text-decoration:none }
+    .site-return a:hover { color:var(--lime);text-decoration:underline }
+    .pad { display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:5px;margin:-2px 0 2px; }
+    .pad button { border:1px solid #425447;border-radius:9px;background:#1c2b22;color:#e7f0e4;font-size:16px;font-weight:800;touch-action:manipulation }
+    .pad button:active { background:#304a37 }
+    .pad .up { grid-column:2;grid-row:1 }.pad .left { grid-column:1;grid-row:2 }.pad .down { grid-column:2;grid-row:2 }.pad .right { grid-column:3;grid-row:2 }
+    @media (max-width:500px) { body{padding:15px}.arcade{width:min(100%,440px)}header{margin-bottom:13px}.board-shell{padding:7px;border-radius:15px}.overlay{inset:7px}.mobile-hint{display:block}.desktop-hint{display:none}.bottom{align-items:center} }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after{transition:none!important} }
+  </style>
+</head>
+<body>
+  <main class="arcade" aria-label="Snake game">
+    <header>
+      <div class="brand"><div class="mark" aria-hidden="true">↝</div><div><p class="eyebrow">Little Arcade</p><h1>Snake</h1></div></div>
+      <div class="best"><small>BEST</small><strong id="best">000</strong></div>
+    </header>
+    <section class="board-shell" aria-label="Game board">
+      <canvas id="game" width="420" height="420" aria-label="Snake game board. Use arrow keys or WASD to move."></canvas>
+      <div class="overlay" id="overlay">
+        <div class="dialog"><p class="emoji" id="dialogEmoji">🐍</p><h2 id="dialogTitle">Pick up the snake game</h2><p id="dialogText">Guide your snake to the glowing apples. Eat to grow, and try not to bump into yourself or the wall.</p><button class="primary" id="start">Play snake</button></div>
+      </div>
+    </section>
+    <div class="stats"><div><span class="score-label">Score</span><span id="score">000</span></div><div class="status"><span class="dot" id="dot"></span><span id="status">Ready when you are</span></div></div>
+    <footer class="bottom"><p class="desktop-hint">Move with <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br><kbd>Space</kbd> pause · <kbd>Enter</kbd> start</p><p class="mobile-hint">Tap arrows to steer<br>Tap the board to pause</p><div class="pad" aria-label="Touch controls"><button class="up" data-dir="up" aria-label="Move up">↑</button><button class="left" data-dir="left" aria-label="Move left">←</button><button class="down" data-dir="down" aria-label="Move down">↓</button><button class="right" data-dir="right" aria-label="Move right">→</button></div></footer>
+    <p class="site-return"><a href="startbootstrap-clean-blog-gh-pages/index.html">← Back to Luke Rich’s site</a></p>
+  </main>
+  <script>
+    (() => {
+      const canvas = document.querySelector('#game');
+      const ctx = canvas.getContext('2d');
+      const size = 21, cell = 20, inset = 0;
+      const scoreEl = document.querySelector('#score'), bestEl = document.querySelector('#best');
+      const overlay = document.querySelector('#overlay'), titleEl = document.querySelector('#dialogTitle'), textEl = document.querySelector('#dialogText'), emojiEl = document.querySelector('#dialogEmoji'), startBtn = document.querySelector('#start');
+      const statusEl = document.querySelector('#status'), dot = document.querySelector('#dot');
+      let snake, food, direction, queued, score, state = 'ready', timer;
+      let best = Number(localStorage.getItem('littleArcadeSnakeBest') || 0);
+      bestEl.textContent = String(best).padStart(3,'0');
+
+      function placeFood() {
+        let spot;
+        do { spot = {x:Math.floor(Math.random()*size),y:Math.floor(Math.random()*size)}; }
+        while (snake.some(part => part.x === spot.x && part.y === spot.y));
+        return spot;
+      }
+      function startGame() {
+        clearInterval(timer);
+        snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}]; direction = {x:1,y:0}; queued = direction;
+        score = 0; scoreEl.textContent = '000'; food = placeFood(); state = 'playing';
+        overlay.classList.add('hidden'); statusEl.textContent = 'You’re on a roll'; dot.classList.add('live');
+        draw(); timer = setInterval(tick, 125);
+      }
+      function pause() {
+        if (state === 'playing') { state='paused'; clearInterval(timer); showOverlay('Paused','Take a breather. Your snake will be right here when you are.','Ⅱ','Resume game'); statusEl.textContent='Paused'; dot.classList.remove('live'); }
+        else if (state === 'paused') startGameResume();
+      }
+      function startGameResume() { state='playing'; overlay.classList.add('hidden'); statusEl.textContent='You’re on a roll'; dot.classList.add('live'); timer=setInterval(tick,125); }
+      function showOverlay(title, text, emoji, label) { titleEl.textContent=title; textEl.textContent=text; emojiEl.textContent=emoji; startBtn.textContent=label; overlay.classList.remove('hidden'); }
+      function endGame() {
+        state='over'; clearInterval(timer); dot.classList.remove('live'); statusEl.textContent='Game over';
+        if (score > best) { best=score; localStorage.setItem('littleArcadeSnakeBest',String(best)); bestEl.textContent=String(best).padStart(3,'0'); }
+        showOverlay('Game over',`You scored ${score}. One more round?`,'🍎','Play again');
+      }
+      function tick() {
+        direction=queued;
+        const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};
+        const eating=head.x===food.x && head.y===food.y;
+        const body=eating?snake:snake.slice(0,-1);
+        if(head.x<0||head.y<0||head.x>=size||head.y>=size||body.some(p=>p.x===head.x&&p.y===head.y)){endGame();return;}
+        snake.unshift(head);
+        if(eating){score+=10;scoreEl.textContent=String(score).padStart(3,'0');food=placeFood();}
+        else snake.pop();
+        draw();
+      }
+      function roundedRect(x,y,w,h,r,color) { ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill(); }
+      function draw() {
+        ctx.clearRect(0,0,420,420);
+        ctx.fillStyle='#111b16';ctx.fillRect(0,0,420,420);
+        ctx.strokeStyle='#ffffff07';ctx.lineWidth=1;
+        for(let i=1;i<size;i++){ctx.beginPath();ctx.moveTo(i*cell+.5,0);ctx.lineTo(i*cell+.5,420);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*cell+.5);ctx.lineTo(420,i*cell+.5);ctx.stroke();}
+        // Apple glow and fruit
+        const fx=food.x*cell+cell/2,fy=food.y*cell+cell/2;
+        const glow=ctx.createRadialGradient(fx,fy,1,fx,fy,15);glow.addColorStop(0,'#ff6d5b55');glow.addColorStop(1,'#ff6d5b00');ctx.fillStyle=glow;ctx.fillRect(fx-15,fy-15,30,30);
+        ctx.fillStyle='#ff887a';ctx.beginPath();ctx.arc(fx,fy+1,6.2,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#b5ed80';ctx.beginPath();ctx.ellipse(fx+3,fy-6,3.2,1.8,-.55,0,Math.PI*2);ctx.fill();
+        snake.forEach((p,i)=>{const x=p.x*cell+2,y=p.y*cell+2;roundedRect(x,y,cell-4,cell-4,i===0?6:5,i===0?'#d4f56a':`hsl(133 46% ${42-Math.min(i,10)*1.2}%)`);});
+        const h=snake[0], cx=h.x*cell+10,cy=h.y*cell+10;
+        const eyeOffset=direction.x?{x:direction.x*4,y:0}:{x:0,y:direction.y*4};
+        for(const side of [-1,1]){const ex=cx+eyeOffset.x+(direction.x?0:side*4),ey=cy+eyeOffset.y+(direction.y?0:side*4);ctx.fillStyle='#182319';ctx.beginPath();ctx.arc(ex,ey,1.6,0,Math.PI*2);ctx.fill();}
+      }
+      function turn(dir) {
+        const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+        const next=map[dir];if(!next)return;
+        if(state!=='playing'){if(state==='ready'||state==='over')startGame();else return;}
+        if(next.x!==-direction.x||next.y!==-direction.y)queued=next;
+      }
+      const keys={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+      document.addEventListener('keydown',e=>{
+        if(keys[e.key]){e.preventDefault();turn(keys[e.key]);}
+        else if(e.code==='Space'){e.preventDefault();if(state==='playing'||state==='paused')pause();}
+        else if(e.key==='Enter'&&state!=='playing'){state==='paused'?startGameResume():startGame();}
+      });
+      document.querySelectorAll('[data-dir]').forEach(btn=>btn.addEventListener('pointerdown',e=>{e.preventDefault();turn(btn.dataset.dir);}));
+      startBtn.addEventListener('click',()=>state==='paused'?startGameResume():startGame());
+      canvas.addEventListener('click',()=>{if(state==='playing'||state==='paused')pause();});
+      let touchX=0,touchY=0;
+      canvas.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY;},{passive:true});
+      canvas.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.max(Math.abs(dx),Math.abs(dy))>18)turn(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));},{passive:true});
+      snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];direction={x:1,y:0};food={x:15,y:10};draw();
+    })();
+  </script>
+</body>
+</html>
